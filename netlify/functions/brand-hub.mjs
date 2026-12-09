@@ -67,7 +67,12 @@ export default async function handle(request, context) {
       if (brand) return pathname.endsWith('/') ? html(renderGuide(brand)) : redirect(`${pathname}/`);
     }
     return html(renderError('Page not found', 'Choose a brand from the hub index.'), 404);
-  } catch {
+  } catch (error) {
+    console.error('Brand Hub request failed', {
+      requestId: context.requestId,
+      name: error?.name,
+      code: error?.code,
+    });
     if (!isPage || request.method === 'HEAD') return reply(null, 503);
     return html(renderError('Brand Hub unavailable', 'Try again shortly or contact David.'), 503);
   }

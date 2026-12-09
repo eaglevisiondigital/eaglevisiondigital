@@ -1,9 +1,9 @@
 import { createDecipheriv } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
-import { resolve } from 'node:path';
 
-const payloadPath = resolve('netlify/brand-hub/content.enc');
+// The compiled function lives under functions/, beside the bundled brand-hub/ directory.
+const payloadPath = new URL('../brand-hub/content.enc', import.meta.url);
 let cachedContent;
 
 export function getContentKey() {
