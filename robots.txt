@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /brand-hub
 
 Sitemap: https://eaglevision.digital/sitemap.xml
