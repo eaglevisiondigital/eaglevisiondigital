@@ -1,17 +1,12 @@
 # Brand Hub
 
-The public site is staged in `.public`. The Brand Hub function serves the sign-in page, content and original-format files under `/brand-hub/`. The repository is public. The only content checked into Git is the authenticated encrypted release at `netlify/brand-hub/content.enc`. Keep editable masters and native source assets in private storage.
+The public site is staged in `.public`. The Brand Hub function serves the access-code page, content and original-format files under `/brand-hub/`. The repository is public. The only content checked into Git is the authenticated encrypted release at `netlify/brand-hub/content.enc`. Keep editable masters and native source assets in private storage.
 
-## Netlify Identity
+## Shared access code
 
-Enable Identity for the project and set Registration to **Invite only**. The hub accepts only confirmed Identity accounts with the `brand-hub` role. Use Netlify Identity's dashboard to manage role assignment and remove it to revoke access. An account change invalidates its current hub session. A signed-out request to a file receives a 401.
+Set `BRAND_HUB_ACCESS_CODE` as a secret environment variable with Functions scope in the intended Netlify deploy context. A redeploy of that context applies the new value. An empty or unset value closes the hub. A code change invalidates cookies issued under the previous value.
 
-When the owner provisions accounts, set the invite and password recovery templates to point to the gated page using the Identity template token:
-
-- Invitation target `{{ .SiteURL }}/brand-hub/#invite_token={{ .Token }}`
-- Password recovery target `{{ .SiteURL }}/brand-hub/#recovery_token={{ .Token }}`
-
-Use each account holder's own address. No signup form is exposed by the hub.
+Entering the correct code creates a 30-day Secure, HttpOnly session scoped to the hub. A signed-out request to a file receives a 401. Netlify's request rate limit applies to the code form endpoint.
 
 ## Private content releases
 

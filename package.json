@@ -1,7 +1,4 @@
 {
-  "dependencies": {
-    "@netlify/identity": "2.0.1"
-  },
   "scripts": {
     "build": "node netlify/brand-hub/build.mjs"
   }

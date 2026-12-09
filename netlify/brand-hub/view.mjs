@@ -81,16 +81,13 @@ const styles = `
   .sign-in { max-width: 29rem; margin-block: min(5vw, 3rem); }
   .sign-in .panel { gap: 1.25rem; }
   .sign-in h1 { font-size: clamp(1.85rem, 6vw, 2.65rem); }
-  .login-form, .form-fields, .field { display: grid; gap: .75rem; }
+  .login-form, .field { display: grid; gap: .75rem; }
   .field { gap: .25rem; }
   .field label { font-weight: 650; }
   .field input { min-height: 2.9rem; padding: .55rem .65rem; border: 1px solid #899bae; border-radius: .45rem; color: var(--ink); background: var(--surface); }
   .login-form .button { width: 100%; }
   .notice { border: 1px solid #bccbd9; border-radius: .45rem; background: #edf3f8; padding: .75rem; }
   .error { border-color: #d9ada9; background: #fff3f1; color: #722b26; }
-  .reset { border-block-start: 1px solid var(--line); padding-block-start: .8rem; }
-  .reset summary { color: var(--action); cursor: pointer; width: fit-content; }
-  .reset .login-form { margin-block-start: .75rem; }
   @media (max-width: 42rem) {
     .index { grid-template-columns: 1fr; }
     .wrap { width: calc(100% - 1.5rem); }
@@ -113,25 +110,6 @@ const copyScript = `
       feedback.textContent = 'Setup text selected. Use your device’s copy command.';
     }
   });
-`;
-
-const signInScript = `
-  const fragment = new URLSearchParams(location.hash.slice(1));
-  const inviteToken = fragment.get('invite_token');
-  const token = inviteToken || fragment.get('recovery_token');
-  if (token) {
-    const form = document.getElementById('set-password');
-    const heading = document.getElementById('sign-in-heading');
-    heading.textContent = inviteToken ? 'Accept invitation' : 'Choose a new password';
-    document.title = heading.textContent + ' | Brand Hub';
-    form.elements.namedItem('action').value = inviteToken ? 'invite' : 'recovery';
-    form.elements.namedItem('token').value = token;
-    document.getElementById('sign-in').hidden = true;
-    document.getElementById('reset-password').hidden = true;
-    form.hidden = false;
-    form.elements.namedItem('password').focus();
-    history.replaceState(null, '', location.pathname + location.search);
-  }
 `;
 
 function escapeHtml(value = '') {
@@ -328,41 +306,22 @@ export function renderGuide(brand) {
   </main>`, { signedIn: true, customStyles: palette.css });
 }
 
-function input(id, label, type, attributes) {
-  return `<div class="field"><label for="${id}">${label}</label><input id="${id}" name="${type}" type="${type}" ${attributes} required></div>`;
-}
-
 export function renderSignIn({ error, notice } = {}) {
-  return frame('Sign in | Brand Hub', `<main id="main" class="wrap sign-in">
+  return frame('Unlock | Brand Hub', `<main id="main" class="wrap sign-in">
     <div class="panel">
-      <h1 id="sign-in-heading">Sign in</h1>
+      <h1>Unlock Brand Hub</h1>
       ${noticeText(error, true)}
       ${noticeText(notice)}
-      <form class="login-form" id="sign-in" method="post" action="${hub}">
-        <p>Use the email address on your Brand Hub invitation.</p>
-        <input type="hidden" name="action" value="login">
-        <div class="form-fields">
-          ${input('sign-in-email', 'Email address', 'email', 'autocomplete="username" autocapitalize="none"')}
-          ${input('sign-in-password', 'Password', 'password', 'autocomplete="current-password"')}
+      <form class="login-form" method="post" action="${hub}">
+        <input type="hidden" name="action" value="unlock">
+        <div class="field">
+          <label for="access-code">Access code</label>
+          <input id="access-code" name="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="1024" required>
         </div>
-        <button type="submit" class="button">Sign in</button>
+        <button type="submit" class="button">Unlock</button>
       </form>
-      <form class="login-form" id="set-password" method="post" action="${hub}" hidden>
-        <input type="hidden" name="action" value="invite">
-        <input type="hidden" name="token">
-        ${input('new-password', 'New password', 'password', 'autocomplete="new-password" minlength="8"')}
-        <button type="submit" class="button">Save password</button>
-      </form>
-      <details class="reset" id="reset-password">
-        <summary>Reset your password</summary>
-        <form class="login-form" method="post" action="${hub}">
-          <input type="hidden" name="action" value="reset">
-          ${input('reset-email', 'Email address', 'email', 'autocomplete="username" autocapitalize="none"')}
-          <button type="submit" class="button secondary">Send reset link</button>
-        </form>
-      </details>
     </div>
-  </main>`, { script: signInScript });
+  </main>`);
 }
 
 export function renderError(title, message = '') {
