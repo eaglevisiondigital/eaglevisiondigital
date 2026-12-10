@@ -51,8 +51,8 @@ export default async function handle(request, context) {
       if (!isPage || request.method === 'HEAD') return reply(null, 401);
       return html(renderSignIn(), pathname === hub ? 200 : 401);
     }
-    const { brands, assets, handoff, date, edition } = await getContent();
-    if (pathname === hub) return html(renderHome({ brands, handoff, date, edition }));
+    const { brands, assets, handoff, date, edition, indexPlaceholder } = await getContent();
+    if (pathname === hub) return html(renderHome({ brands, handoff, date, edition, indexPlaceholder }));
     if (pathname === `${hub}setup.md`) {
       return sendFile(request, Buffer.from(handoff), 'text/markdown; charset=utf-8', 'kelsea-production-handoff-20261209.md');
     }

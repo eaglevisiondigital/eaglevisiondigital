@@ -50,8 +50,9 @@ const styles = `
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: .8rem; padding: clamp(1.15rem, 3.3vw, 2rem); display: grid; gap: 1rem; }
   .panel p, .panel .rules { max-width: 78ch; }
   .index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; padding: 0; gap: .7rem; }
-  .index-link { height: 100%; min-height: 4.8rem; display: flex; align-items: center; gap: .8rem; padding: .72rem .85rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--ink); text-decoration: none; background: var(--surface); }
+  .index-link, .index-placeholder { height: 100%; min-height: 4.8rem; display: flex; align-items: center; gap: .8rem; padding: .72rem .85rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--ink); text-decoration: none; background: var(--surface); }
   .index-link:hover { background: #edf3f8; border-color: #97abba; }
+  .index-placeholder { color: var(--muted); }
   .index-details { display: grid; gap: .24rem; overflow-wrap: anywhere; }
   .thumbnail { width: 3.15rem; height: 2.7rem; flex: none; object-fit: contain; background: #f0f3f6; border-radius: .25rem; }
   .status { color: var(--muted); font-size: .8rem; }
@@ -190,7 +191,8 @@ function indexItem(brand) {
   </li>`;
 }
 
-export function renderHome({ brands, handoff, edition, date, notice }) {
+export function renderHome({ brands, handoff, edition, date, indexPlaceholder, notice }) {
+  const placeholder = indexPlaceholder ? `<li class="index-placeholder">${escapeHtml(indexPlaceholder)}</li>` : '';
   const setup = `
     <div class="actions">
       <button class="button" type="button" data-copy-setup hidden>Copy setup text</button>
@@ -202,7 +204,7 @@ export function renderHome({ brands, handoff, edition, date, notice }) {
     <div class="page-head"><h1>Brand Hub</h1></div>
     <div class="content">
       ${noticeText(notice)}
-      ${panel('Brand index', `<ul class="index">${brands.map(indexItem).join('')}</ul>`)}
+      ${panel('Brand index', `<ul class="index">${brands.map(indexItem).join('')}${placeholder}</ul>`)}
       ${panel('How this hub works', `${editionLine(edition, date)}<p>Use the approved files in each brand guide. Gap notices show what’s still awaiting approval or a source file. Ask David for any missing asset before using it.</p>`)}
       ${panel('Kelsea’s production setup', setup)}
     </div>

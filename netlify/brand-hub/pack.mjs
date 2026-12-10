@@ -88,10 +88,15 @@ const source = resolve(process.argv[2]);
 const sourceRelative = relative(process.cwd(), source);
 if (!sourceRelative.startsWith('../')) throw new Error('Keep the private content directory outside Git');
 
+const indexPlaceholder = await readFile(join(source, 'index-placeholder.txt'), 'utf8').catch((error) => {
+  if (error.code !== 'ENOENT') throw error;
+  return '';
+});
 const payload = {
   edition: '1.2',
   date: '2026-12-10',
   handoff: await readFile(join(source, 'setup.md'), 'utf8'),
+  indexPlaceholder: indexPlaceholder.trim(),
   brands: [],
   assets: {},
 };
