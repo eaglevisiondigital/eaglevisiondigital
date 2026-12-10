@@ -7,7 +7,7 @@ import { getContentKey } from './content.mjs';
 
 const brandOrder = [
   'eagle-vision-digital', 'eagle-vision-capital-systems', 'revitalized-academy',
-  'the-boss', 'global-propel', 'champion-life', 'sowgo', 'propel-contractor-suite',
+  'the-boss', 'global-propel', 'propel-contractor-suite',
   'dustin-courageous', 'lockliel', 'remnant-nation',
 ];
 
@@ -32,24 +32,39 @@ function assetList(assets = []) {
   return assets.map(({ file, label, note }) => `${label} (${file})${note ? ` — ${note}` : ''}`);
 }
 
+function markdownList(items = []) {
+  return items.map((item) => `- ${item}`).join('\n');
+}
+
+function markdownExtra({ title, paragraphs = [], items, subsections = [] }) {
+  return [
+    `## ${title}`, ...paragraphs, markdownList(items),
+    ...subsections.flatMap((part) => [
+      `### ${part.title}`, ...(part.paragraphs ?? []), markdownList(part.items),
+    ]),
+  ].filter(Boolean).join('\n\n');
+}
+
 function markdown(brand) {
   const sections = [
-    ['The brand at a glance', brand.brief],
-    ['Logo and icons', assetList(brand.logo)],
-    ['Color palette', brand.palette.map(({ name, hex, note }) =>
+    ['brief', 'The brand at a glance', brand.brief],
+    ['logo', 'Logo and icons', assetList(brand.logo)],
+    ['palette', 'Color palette', brand.palette.map(({ name, hex, note }) =>
       `${name} ${hex ?? ''}${note ? ` — ${note}` : ''}`.trim())],
-    ['Type and fonts', brand.typography],
-    ['Usage rules', brand.rules],
-    ['Campaign and share assets', assetList(brand.campaign)],
-    ['Missing or awaiting approval', brand.gaps],
+    ['typography', 'Type and fonts', brand.typography],
+    ['rules', 'Usage rules', brand.rules],
+    ['campaign', 'Campaign and share assets', assetList(brand.campaign)],
+    ['gaps', 'Missing or awaiting approval', brand.gaps],
   ];
   return [
     `# ${brand.name} Brand Guide`,
     `Edition ${brand.edition} · ${brand.date}`,
     brand.tagline,
     brand.website && `[Visit the public website](${brand.website})`,
-    ...sections.filter(([, items]) => items.length)
-      .map(([title, items]) => `## ${title}\n\n${items.map((item) => `- ${item}`).join('\n')}`),
+    ...sections.flatMap(([slot, title, items]) => [
+      items.length && `## ${title}\n\n${markdownList(items)}`,
+      ...(brand.extra ?? []).filter((entry) => (entry.after ?? 'rules') === slot).map(markdownExtra),
+    ]),
   ].filter(Boolean).join('\n\n') + '\n';
 }
 
@@ -74,8 +89,8 @@ const sourceRelative = relative(process.cwd(), source);
 if (!sourceRelative.startsWith('../')) throw new Error('Keep the private content directory outside Git');
 
 const payload = {
-  edition: '1.0',
-  date: '2026-12-09',
+  edition: '1.1',
+  date: '2026-12-10',
   handoff: await readFile(join(source, 'setup.md'), 'utf8'),
   brands: [],
   assets: {},
