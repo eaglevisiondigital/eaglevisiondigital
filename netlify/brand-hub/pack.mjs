@@ -8,7 +8,7 @@ import { getContentKey } from './content.mjs';
 const brandOrder = [
   'eagle-vision-digital', 'eagle-vision-capital-systems', 'revitalized-academy',
   'the-boss', 'global-propel', 'propel-contractor-suite',
-  'dustin-courageous', 'lockliel', 'remnant-nation',
+  'dustin-courageous', 'lockliel', 'remnant-nation', 'renew-u',
 ];
 
 const mediaTypes = {
@@ -36,12 +36,14 @@ function markdownList(items = []) {
   return items.map((item) => `- ${item}`).join('\n');
 }
 
-function markdownExtra({ title, paragraphs = [], items, subsections = [] }) {
+function markdownExtra({ title, paragraphs = [], items, subsections = [], links = [] }) {
   return [
     `## ${title}`, ...paragraphs, markdownList(items),
     ...subsections.flatMap((part) => [
       `### ${part.title}`, ...(part.paragraphs ?? []), markdownList(part.items),
     ]),
+    markdownList(links.filter(({ url }) => url?.startsWith('https://'))
+      .map(({ url, label }) => `[${label}](<${url}>)`)),
   ].filter(Boolean).join('\n\n');
 }
 
@@ -110,7 +112,7 @@ if (!sourceRelative.startsWith('../')) throw new Error('Keep the private content
 const indexPlaceholder = await readOptional(join(source, 'index-placeholder.txt'));
 const reviewSource = await readOptional(join(source, 'mockup-review.json'));
 const payload = {
-  edition: '1.2',
+  edition: '1.3',
   date: '2026-12-10',
   handoff: await readFile(join(source, 'setup.md'), 'utf8'),
   indexPlaceholder: indexPlaceholder.trim(),
