@@ -89,7 +89,7 @@ const sourceRelative = relative(process.cwd(), source);
 if (!sourceRelative.startsWith('../')) throw new Error('Keep the private content directory outside Git');
 
 const payload = {
-  edition: '1.1',
+  edition: '1.2',
   date: '2026-12-10',
   handoff: await readFile(join(source, 'setup.md'), 'utf8'),
   brands: [],
