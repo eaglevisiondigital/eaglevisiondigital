@@ -71,6 +71,8 @@ const styles = `
   .asset-preview { height: 10.5rem; width: 100%; object-fit: contain; border-radius: .35rem; background: #edf1f5; }
   .asset-preview.dark { background: #202c38; }
   .asset .button { margin-block-start: auto; }
+  .mockup-review .asset-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .mockup-review .asset-preview { height: auto; aspect-ratio: 4 / 3; }
   .palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; list-style: none; padding: 0; }
   .color { display: grid; gap: .35rem; align-content: start; border: 1px solid var(--line); border-radius: .65rem; padding: .75rem; }
   .swatch { height: 2.35rem; width: 100%; border: 1px solid var(--line); border-radius: .3rem; }
@@ -191,8 +193,16 @@ function indexItem(brand) {
   </li>`;
 }
 
-export function renderHome({ brands, handoff, edition, date, indexPlaceholder, notice }) {
-  const placeholder = indexPlaceholder ? `<li class="index-placeholder">${escapeHtml(indexPlaceholder)}</li>` : '';
+export function renderHome({ brands, handoff, edition, date, indexPlaceholder, indexResource, notice }) {
+  let indexEntry = indexPlaceholder ? `<li class="index-placeholder">${escapeHtml(indexPlaceholder)}</li>` : '';
+  if (indexResource?.slug && indexResource.label) {
+    indexEntry = `<li>
+      <a class="index-link" href="${hub}${encodeURIComponent(indexResource.slug)}/">
+        <span class="index-details"><strong>${escapeHtml(indexResource.label)}</strong></span>
+        <span class="arrow" aria-hidden="true">&#8594;</span>
+      </a>
+    </li>`;
+  }
   const setup = `
     <div class="actions">
       <button class="button" type="button" data-copy-setup hidden>Copy setup text</button>
@@ -204,7 +214,7 @@ export function renderHome({ brands, handoff, edition, date, indexPlaceholder, n
     <div class="page-head"><h1>Brand Hub</h1></div>
     <div class="content">
       ${noticeText(notice)}
-      ${panel('Brand index', `<ul class="index">${brands.map(indexItem).join('')}${placeholder}</ul>`)}
+      ${panel('Brand index', `<ul class="index">${brands.map(indexItem).join('')}${indexEntry}</ul>`)}
       ${panel('How this hub works', `${editionLine(edition, date)}<p>Use the approved files in each brand guide. Gap notices show what’s still awaiting approval or a source file. Ask David for any missing asset before using it.</p>`)}
       ${panel('Kelsea’s production setup', setup)}
     </div>
@@ -310,6 +320,17 @@ export function renderGuide(brand) {
       ${panel('Missing or awaiting approval', list(brand.gaps), 'gap')}
     </div>
   </main>`, { signedIn: true, customStyles: palette.css });
+}
+
+export function renderMockupReview(review) {
+  const title = `${review.name} logo mockup review`;
+  return frame(`${title} | Brand Hub`, `<main id="main" class="wrap mockup-review">
+    <div class="page-head">
+      <h1>${escapeHtml(title)}</h1>
+      ${review.description ? `<p>${escapeHtml(review.description)}</p>` : ''}
+    </div>
+    ${panel('Logo concepts', assetCards(review, review.concepts))}
+  </main>`, { signedIn: true });
 }
 
 export function renderSignIn({ error, notice } = {}) {

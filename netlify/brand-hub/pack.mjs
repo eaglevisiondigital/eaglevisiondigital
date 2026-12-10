@@ -83,15 +83,32 @@ async function addDocuments(directory, brand) {
   return ['document.pdf', 'document.md'];
 }
 
+async function addAssets(assets, directory, slug, filenames) {
+  for (const file of filenames) {
+    const type = mediaTypes[extname(file).toLowerCase()];
+    if (!type || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(file)) throw new Error(`Unsupported file for ${slug}`);
+    const data = await readFile(join(directory, file));
+    if (data.byteLength > 4 * 1024 * 1024) throw new Error(`File exceeds the function response cap for ${slug}`);
+    assets[`${slug}/${file}`] = { type, data: data.toString('base64') };
+  }
+}
+
+async function readOptional(path) {
+  try {
+    return await readFile(path, 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return '';
+  }
+}
+
 if (!process.argv[2]) throw new Error('Provide the private content directory');
 const source = resolve(process.argv[2]);
 const sourceRelative = relative(process.cwd(), source);
 if (!sourceRelative.startsWith('../')) throw new Error('Keep the private content directory outside Git');
 
-const indexPlaceholder = await readFile(join(source, 'index-placeholder.txt'), 'utf8').catch((error) => {
-  if (error.code !== 'ENOENT') throw error;
-  return '';
-});
+const indexPlaceholder = await readOptional(join(source, 'index-placeholder.txt'));
+const reviewSource = await readOptional(join(source, 'mockup-review.json'));
 const payload = {
   edition: '1.2',
   date: '2026-12-10',
@@ -114,13 +131,17 @@ for (const slug of brandOrder) {
   if (brand.thumbnail && !filenames.has(brand.thumbnail)) throw new Error(`Unknown thumbnail for ${slug}`);
   if (brand.status === 'shell' && filenames.size) throw new Error(`Shell contains assets for ${slug}`);
 
-  for (const file of filenames) {
-    const type = mediaTypes[extname(file).toLowerCase()];
-    if (!type || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(file)) throw new Error(`Unsupported file for ${slug}`);
-    const data = await readFile(join(directory, file));
-    if (data.byteLength > 4 * 1024 * 1024) throw new Error(`File exceeds the function response cap for ${slug}`);
-    payload.assets[`${slug}/${file}`] = { type, data: data.toString('base64') };
+  await addAssets(payload.assets, directory, slug, filenames);
+}
+
+if (reviewSource) {
+  const review = JSON.parse(reviewSource);
+  const { slug, concepts } = review;
+  if (typeof slug !== 'string' || !/^[a-z0-9-]+$/.test(slug) || brandOrder.includes(slug)) {
+    throw new Error('Invalid mockup review path');
   }
+  await addAssets(payload.assets, join(source, 'brands', slug), slug, concepts.map(({ file }) => file));
+  payload.mockupReview = review;
 }
 
 const nonce = randomBytes(12);
