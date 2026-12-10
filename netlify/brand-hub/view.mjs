@@ -69,6 +69,7 @@ const styles = `
   .asset-head { display: grid; gap: .4rem; }
   .asset-notes { font-size: .92rem; color: var(--muted); }
   .asset-preview { height: 10.5rem; width: 100%; object-fit: contain; border-radius: .35rem; background: #edf1f5; }
+  img.asset-preview { object-fit: scale-down; }
   .asset-preview.dark { background: #202c38; }
   .asset .button { margin-block-start: auto; }
   .mockup-review .asset-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
