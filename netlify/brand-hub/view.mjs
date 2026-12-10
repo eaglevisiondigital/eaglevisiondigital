@@ -270,7 +270,11 @@ function extras(brand, slot) {
           <h3>${escapeHtml(part.title)}</h3>
           ${paragraphs(part.paragraphs)}${list(part.items)}
         </div>`).join('');
-      return panel(entry.title, paragraphs(entry.paragraphs) + list(entry.items) + subsections);
+      const links = (entry.links ?? [])
+        .filter(({ url }) => url?.startsWith('https://'))
+        .map(({ url, label }) => action(url, label)).join('');
+      const actions = links ? `<div class="actions">${links}</div>` : '';
+      return panel(entry.title, paragraphs(entry.paragraphs) + list(entry.items) + subsections + actions);
     })
     .join('');
 }
