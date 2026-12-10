@@ -1,0 +1,5 @@
+{
+  "scripts": {
+    "build": "node netlify/brand-hub/build.mjs"
+  }
+}
