@@ -18,16 +18,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Run only for the explicit test commit on this PR, against the previous ready
-# preview. The command never runs on production or on another project's PR.
+# Check the current release before rolling out card artwork.
 [context.deploy-preview]
   command = """
-    if [ "$REVIEW_ID" = "9" ] && git log -1 --format=%s | grep -q '^Verify deployed workbench'; then
+    if [ "$HEAD" = "kelsea-card-icons" ]; then
       npm ci --prefix netlify/qa --ignore-scripts --no-fund --no-audit || exit 1
-      node netlify/qa/check.cjs preview || exit 1
-    elif [ "$REVIEW_ID" = "9" ] && git log -1 --format=%s | grep -q '^Verify Renew U images'; then
-      npm ci --prefix netlify/qa --ignore-scripts --no-fund --no-audit || exit 1
-      node netlify/qa/image-test.cjs || exit 1
+      node netlify/qa/card-sources.cjs || exit 1
     fi
     npm run build
   """
