@@ -10,6 +10,7 @@ const production = process.argv[2]==='live';
 const origin = local ? 'https://localhost:3443' : production ? 'https://eaglevision.digital' : 'https://deploy-preview-9--eaglevisiondigital.netlify.app';
 const base = origin+'/brand-hub/kelsea/';
 const code=local ? fs.readFileSync('../.testcode','utf8') : process.env.BRAND_HUB_ACCESS_CODE;
+const pause = () => new Promise(done=>setTimeout(done,local?0:65000));
 const run = randomUUID().slice(0,8);
 const testTitle = 'QA '+run;
 const testScript = 'Script '+run+'\n[CUTAWAY: QA '+run+']';
@@ -138,6 +139,13 @@ async function runTest(){
     await p.locator('.covers').waitFor();
     await checkWidth(p);
     assert.equal((await p.request.post(base+'state',{data:{},headers:{origin:'https://example.invalid','x-kelsea-request':'1'}})).status(),403);
+    if(process.argv[2]==='resume'){
+      await require('./cleanup.cjs')(p);
+      await log('preview-reset');
+      await pause();
+      await p.reload();
+      await p.locator('.covers').waitFor();
+    }
     baseline=await get(p,'state');fileBaseline=await get(p,'files');
     assert(!baseline.reels[id]&&!fileBaseline[id]&&!fileBaseline.photo);
     const library=await get(p,'library');
@@ -176,6 +184,7 @@ async function runTest(){
     await log('uploaded');
     await checkHours(p,assert,'log');
     await log('logged');
+    await pause();
     const second=await zero(browser,origin,code,1440);
     const d=second.page;
     assert.deepEqual(first.hashes,second.hashes);
@@ -211,6 +220,7 @@ async function runTest(){
     assert.deepEqual(await get(d,'files'),fileBaseline);
     await log('clean');
     assert.equal(await checkRenew(d,library),portraits);
+    await pause();
     for(const page of [p,d]){
       await button(page,'Sign out').click();
       await page.getByRole('heading',{name:'Unlock Brand Hub'}).waitFor();
@@ -220,7 +230,12 @@ async function runTest(){
     if(!local)assert(portraits,'Both approved portraits must render.');
   } catch(error){
     if(local)console.error(error);
+    if(!local){
+      const line=error.stack?.split('\n').find(s=>s.includes('at ')&&s.includes('.cjs:'))?.match(/(\w+)\.cjs:(\d+):/);
+      await guest.get(base+'state?check=fail-'+stage+'-'+(line?line[1]+line[2]:'browser')).catch(()=>{});
+    }
     if(auth&&baseline&&fileBaseline&&stage!=='signed-out'){
+      await pause();
       const post=(path,data)=>auth.request.post(base+path,{headers:{origin,'x-kelsea-request':'1'},data});
       try {
         if(entry)await post('state',{action:'unlog',id:entry});
