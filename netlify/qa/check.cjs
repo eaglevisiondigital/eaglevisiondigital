@@ -90,6 +90,7 @@ async function checkRenew(page,library) {
     try{await i.decode();return i.naturalWidth>0}catch{return false}
   })));
   await checkWidth(page);
+  await require('./image-test.cjs').verifyImages(page,origin);
   return photos.length===2&&photos.every(Boolean);
 }
 
