@@ -136,6 +136,8 @@ async function runTest(){
     await log('denied');
     const first=await zero(browser,origin,code,390);
     const p=auth=first.page;
+    // Real file saves may honor a server Retry-After longer than Playwright’s default.
+    p.setDefaultTimeout(200000);
     await p.locator('a[href="/brand-hub/kelsea/"]').click();
     await p.locator('.covers').waitFor();
     await checkWidth(p);
@@ -172,6 +174,7 @@ async function runTest(){
     await log('progress');
     await edit(p);
     await log('edited');
+    await pause();
     const urls=await checkMedia(p,assert,'add');
     await denied(guest,[urls.video,urls.photo,urls.video+'&download=1']);
     assert.equal((await guest.get(urls.video,{headers:{Range:'bytes=0-2'}})).status(),401);
@@ -181,6 +184,7 @@ async function runTest(){
     await pause();
     const second=await zero(browser,origin,code,1440);
     const d=second.page;
+    d.setDefaultTimeout(200000);
     assert.deepEqual(first.hashes,second.hashes);
     await d.locator('a[href="/brand-hub/kelsea/"]').click();
     await d.locator('.covers').waitFor();
@@ -204,6 +208,7 @@ async function runTest(){
     await checkHours(d,assert,'remove');
     await checkEarnings(d,assert);
     await log('totals');
+    await pause();
     await openBook(d,'boss');
     await d.locator('.rows a[href="#boss/1"]').click();
     await verifyEdit(d);
