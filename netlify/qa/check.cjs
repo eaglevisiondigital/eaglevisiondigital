@@ -145,6 +145,7 @@ async function runTest(){
     assert.equal((await p.request.post(base+'state',{data:{},headers:{origin:'https://example.invalid','x-kelsea-request':'1'}})).status(),403);
     baseline=await get(p,'state');fileBaseline=await get(p,'files');
     assert(!baseline.reels[id]&&!fileBaseline[id]&&!fileBaseline.photo);
+    assert(!baseline.hours.some(h=>h.date>='2026-12-14'&&h.date<='2026-12-20'));
     const library=await get(p,'library');
     await log('mobile');
     await books(p,library);
@@ -156,7 +157,7 @@ async function runTest(){
     await openBook(p,'boss');
     assert.equal(p.url(),base+'#boss/1');
     const original=await p.locator('.sheet h2').textContent();
-    p.on('response',async res=>{
+    const observe=page=>page.on('response',async res=>{
       if(res.request().method()!=='POST'||res.status()!==200||!res.url().startsWith(base))return;
       try {
         const body=await res.json();
@@ -171,6 +172,7 @@ async function runTest(){
         }
       } catch{}
     });
+    observe(p);
     await track(p,true);
     await log('progress');
     await edit(p);
@@ -185,6 +187,7 @@ async function runTest(){
     await pause();
     const second=await zero(browser,origin,code,1440);
     const d=second.page;
+    observe(d);
     d.setDefaultTimeout(200000);
     assert.deepEqual(first.hashes,second.hashes);
     await d.locator('a[href="/brand-hub/kelsea/"]').click();
