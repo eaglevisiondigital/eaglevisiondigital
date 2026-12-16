@@ -29,7 +29,8 @@ async function resource(path, head) {
   if (!value && type.startsWith('image/')) {
     // Reuse an approved original only when the filename and MIME match exactly.
     const { assets } = await getContent();
-    const asset = assets['renew-u/' + path];
+    const matches = Object.keys(assets).filter(name => name.endsWith('/' + path));
+    const asset = assets['renew-u/' + path] ?? (matches.length === 1 ? assets[matches[0]] : null);
     if (asset?.type === type) value = asset.data;
   }
   if (!value) return reply(null, 404);

@@ -139,13 +139,6 @@ async function runTest(){
     await p.locator('.covers').waitFor();
     await checkWidth(p);
     assert.equal((await p.request.post(base+'state',{data:{},headers:{origin:'https://example.invalid','x-kelsea-request':'1'}})).status(),403);
-    if(process.argv[2]==='resume'){
-      await require('./cleanup.cjs')(p);
-      await log('preview-reset');
-      await pause();
-      await p.reload();
-      await p.locator('.covers').waitFor();
-    }
     baseline=await get(p,'state');fileBaseline=await get(p,'files');
     assert(!baseline.reels[id]&&!fileBaseline[id]&&!fileBaseline.photo);
     const library=await get(p,'library');
