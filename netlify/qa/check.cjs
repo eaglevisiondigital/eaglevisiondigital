@@ -47,6 +47,7 @@ async function books(page, library) {
   for(const b of library.books){
     await openBook(page,b.id);
     assert.equal(await page.locator('.rows>a').count(),b.reels.length);
+    assert.deepEqual(await page.locator('.rows>a>span:nth-child(2)').allTextContents(),b.reels.map(r=>r.title));
     const n=Number(page.url().split('/').pop()), reel=b.reels[n-1];
     assert.equal(await page.locator('.sheet h2').textContent(),reel.title);
     assert.equal(await page.locator('.script').textContent(),reel.script);
@@ -191,6 +192,11 @@ async function runTest(){
     await verifyEdit(d);
     assert.equal(await d.locator('.steps input:checked').count(),3);
     await checkWidth(d);
+    await d.context().grantPermissions(['clipboard-read','clipboard-write'],{origin});
+    await button(d,'Copy script').click();
+    await d.waitForFunction(text=>navigator.clipboard.readText().then(s=>s===text),testScript);
+    await button(d,'Copy whole book').click();
+    await d.waitForFunction(text=>navigator.clipboard.readText().then(s=>s.includes(text)),testTitle);
     await log('persisted');
     await checkMedia(d,assert,'read');
     await log('played');

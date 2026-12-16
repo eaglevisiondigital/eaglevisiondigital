@@ -1,3 +1,4 @@
+const digest = value => require('node:crypto').createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const created = new Map();
 const date = '2026-12-16';
 
@@ -13,6 +14,8 @@ async function checkEarnings(page, assert) {
   const tiers = await root.locator('[data-count]').evaluateAll(items => items.map(item => [
     Number(item.dataset.count), Number(item.querySelector('strong').textContent.slice(1))]));
   assert.equal(tiers.length,5);
+  // Verify the approved schedule independently of the calculator's displayed results.
+  assert.equal(digest(tiers),'d22b0de2e2c51b22265bcd3c2ae715a47fc112023f6b3ed153790c1814e5fd2f');
   for (const [i, [base, rate]] of tiers.entries()) {
     await root.locator('[data-count="' + base + '"]').click();
     for (const offset of base ? [-1,0,1] : [0,1]) {
@@ -70,7 +73,7 @@ async function checkHours(page, assert, mode) {
   assert.equal(await rows.count(), 1);
   assert(created.get(origin) && created.get(origin) === await button.getAttribute('data-remove'), 'Must be this run’s entry');
   assert.equal(await page.locator('.earn [data-time]').innerText(), '1 hr');
-  assert.match(await page.locator('.earn [data-pay]').innerText(), /^\$[1-9]\d+$/);
+  assert.equal(digest(await page.locator('.earn [data-pay]').innerText()),'5798de80575cc620f2975285a2937ec9de1ce4046083dcd9a9483f1694114df6');
   if (mode === 'remove') {
     await button.click();
     const id = await write(page.getByRole('button', {name:'Remove entry', exact:true}), 'unlog');
