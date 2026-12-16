@@ -28,3 +28,5 @@ npm run build
 ```
 
 The browser checks in `netlify/qa` are operator-run acceptance checks for the initial release. They use disposable test entries in the current store. Run only against an unused slot and empty test week. Verify the state and file index match their baselines after cleanup. Do not put a recurring production write test in the build.
+
+The read-only image check in `netlify/qa/image-test.cjs` compares authenticated image bytes with the approved hashes, verifies full-frame rendering on mobile and desktop, and checks anonymous requests before sign-in and after sign-out. Run it against the ready preview containing the release under test.
