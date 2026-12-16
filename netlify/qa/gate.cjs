@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
 const {chromium}=require('playwright-core');
 async function zero(browser, origin, code, width, testGuide=true){
-  const context=await browser.newContext({viewport:{width,height:width<600?844:980},ignoreHTTPSErrors:origin.startsWith('https://localhost:')});
+  const context=await browser.newContext({timezoneId:"America/Chicago",viewport:{width,height:width<600?844:980},ignoreHTTPSErrors:origin.startsWith('https://localhost:')});
   const page=await context.newPage();
   page.setDefaultTimeout(30000);
   const root=origin+'/brand-hub/';
