@@ -1,3 +1,4 @@
+import { workbench } from '../kelsea/handler.mjs';
 import { getContent } from '../brand-hub/content.mjs';
 import { hasAccess } from '../brand-hub/access.mjs';
 import { html, hub, redirect, reply } from '../brand-hub/http.mjs';
@@ -48,9 +49,11 @@ export default async function handle(request, context) {
 
   try {
     if (!hasAccess(context)) {
-      if (!isPage || request.method === 'HEAD') return reply(null, 401);
+      if ((!isPage && pathname !== `${hub}kelsea/`) || request.method === 'HEAD') return reply(null, 401);
       return html(renderSignIn(), pathname === hub ? 200 : 401);
     }
+    if (pathname === `${hub}kelsea`) return redirect(`${hub}kelsea/`);
+    if (pathname.startsWith(`${hub}kelsea/`)) return workbench(request, context);
     const { brands, assets, handoff, date, edition, indexPlaceholder, mockupReview } = await getContent();
     if (pathname === hub) {
       const indexResource = mockupReview && { slug: mockupReview.slug, label: indexPlaceholder };
