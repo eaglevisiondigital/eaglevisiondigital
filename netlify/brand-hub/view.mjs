@@ -212,7 +212,9 @@ export function renderHome({ brands, handoff, edition, date, indexPlaceholder, i
     <textarea class="setup-source" id="setup-source" aria-label="Kelsea’s production setup text" readonly spellcheck="false">${escapeHtml(handoff)}</textarea>
     <span class="feedback" id="setup-feedback" role="status"></span>`;
   return frame('Brand Hub | Eagle Vision Digital', `<main id="main" class="wrap">
-    <div class="page-head"><h1>Brand Hub</h1></div>
+    <div class="page-head"><h1>Brand Hub</h1>
+      <a class="button" href="${hub}kelsea/">Kelsea Hub <span aria-hidden="true">→</span></a>
+    </div>
     <div class="content">
       ${noticeText(notice)}
       ${panel('Brand index', `<ul class="index">${brands.map(indexItem).join('')}${indexEntry}</ul>`)}

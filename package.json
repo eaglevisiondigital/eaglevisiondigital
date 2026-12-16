@@ -1,5 +1,8 @@
 {
   "scripts": {
     "build": "node netlify/brand-hub/build.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.13"
   }
 }
