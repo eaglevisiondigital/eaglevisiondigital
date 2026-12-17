@@ -10,7 +10,10 @@ if (!directory || !['pack', 'unpack'].includes(operation)) throw Error('Use pack
 const root = resolve(directory);
 await mkdir(root, { recursive: true, mode: 0o700 });
 if (!relative(process.cwd(), await realpath(root)).startsWith('../')) throw Error('Keep plaintext outside Git');
-const pictures = ['renew-u-horizontal-corrected-v2.png', 'coach-mike-final.webp', 'coach-amy-final.webp'];
+const pictures = [
+  'boss-plus-approved.png', 'eagle-vision-icon.png',
+  'renew-u-horizontal-corrected-v2.png', 'coach-mike-final.webp', 'coach-amy-final.webp',
+];
 const client = ['index.html', 'studio.css', 'app.mjs', 'uploads.mjs', 'earnings.mjs'];
 const read = name => readFile(join(root, name), 'utf8');
 if (operation === 'pack') {

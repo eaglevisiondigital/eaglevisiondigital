@@ -12,6 +12,7 @@ const routes = new Map([
   ['', 'text/html; charset=utf-8'], ['studio.css', 'text/css; charset=utf-8'],
   ['app.mjs', script], ['uploads.mjs', script], ['earnings.mjs', script], ['copy.mjs', script],
   ['library', 'application/json; charset=utf-8'],
+  ['boss-plus-approved.png', 'image/png'], ['eagle-vision-icon.png', 'image/png'],
   ['renew-u-horizontal-corrected-v2.png', 'image/png'],
   ['coach-mike-final.webp', 'image/webp'], ['coach-amy-final.webp', 'image/webp'],
 ]);
