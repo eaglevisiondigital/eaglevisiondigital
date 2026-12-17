@@ -18,19 +18,11 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Run only for the explicit test commit on this PR, against the previous ready
-# preview. The command never runs on production or on another project's PR.
+# One-time, read-only verification against the published site. Never merge.
 [context.deploy-preview]
   command = """
-    if [ "$REVIEW_ID" = "9" ] && git log -1 --format=%s | grep -q '^Verify deployed workbench'; then
-      npm ci --prefix netlify/qa --ignore-scripts --no-fund --no-audit || exit 1
-      node netlify/qa/check.cjs preview || exit 1
-    elif [ "$REVIEW_ID" = "9" ] && git log -1 --format=%s | grep -q '^Verify Renew U images'; then
-      npm ci --prefix netlify/qa --ignore-scripts --no-fund --no-audit || exit 1
-      node netlify/qa/image-test.cjs || exit 1
-    elif [ "$REVIEW_ID" = "11" ] && git log -1 --format=%s | grep -q '^Verify live card preview'; then
-      npm ci --prefix netlify/qa --ignore-scripts --no-fund --no-audit || exit 1
-      node netlify/qa/card-verification.cjs || exit 1
-    fi
+    test "$HEAD" = "kelsea-style-live-proof" || exit 1
+    npm ci --prefix netlify/qa --ignore-scripts --no-fund --no-audit || exit 1
+    node netlify/qa/card-verification.cjs live || exit 1
     npm run build
   """
