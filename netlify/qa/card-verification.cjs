@@ -72,7 +72,7 @@ async function covers(page,width){
     if(name==='renew'){
       // Measure the visible mark, excluding the original source's outside matte.
       const rendered=await art.screenshot({animations:'disabled'});
-      const proof=await page.evaluate(async data=>{
+      const proof=await page.evaluate(async ({data,box,frame})=>{
         const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/png'}));
         const c=document.createElement('canvas');
         const w=c.width=bitmap.width,h=c.height=bitmap.height;
@@ -81,7 +81,11 @@ async function covers(page,width){
         bitmap.close();
         const px=ctx.getImageData(0,0,w,h).data;
         let whiteEdge=0,blue=0,white=0,gold=0;
-        const axis=[];
+        // The gold outline is about a pixel thick on phones. Inspect each arc,
+        // including blended gold/blue pixels, rather than a single diameter.
+        const sectors=new Set();
+        const cx=box.x-frame.x+box.width/2,cy=box.y-frame.y+box.height/2;
+        const radius=.234*box.width;
         for(let i=0;i<px.length;i+=4){
           const x=(i/4)%w,y=Math.floor(i/4/w),r=px[i],g=px[i+1],b=px[i+2];
           if(r<55&&g>40&&g<115&&b>80)blue++;
@@ -91,17 +95,20 @@ async function covers(page,width){
           }
           if(r>151&&g>110&&b<169&&r>g+8){
             gold++;
-            if(Math.abs(x-w/2)<2)axis.push(y);
+          }
+          if(r>88&&g>102&&b<160&&r>b-30&&Math.abs(Math.hypot(x-cx,y-cy)-radius)<radius*.09+1){
+            const fraction=(Math.atan2(y-cy,x-cx)+Math.PI)/(2*Math.PI);
+            sectors.add(Math.floor(fraction*24)%24);
           }
         }
-        return [blue/(w*h),white,gold,whiteEdge,(Math.max(...axis)-Math.min(...axis))/h];
-      },rendered.toString('base64'));
-      const stats=[width,view.blue,view.gold,view.white,Math.round(proof[0]*100),proof[1],proof[2],proof[3],Math.round(proof[4]*100)];
+        return [blue/(w*h),white,gold,whiteEdge,sectors.size];
+      },{data:rendered.toString('base64'),box,frame});
+      const stats=[width,Math.round(proof[0]*100),proof[3],proof[4]];
       const log=await page.context().browser().newContext();
       await log.request.get(base+'state?check=frame-'+stats.join('-'));
       await log.close();
       assert(proof[0]>.65&&proof[1]>100&&proof[2]>60&&proof[3]<4);
-      assert(proof[4]>.55&&proof[4]<.86);
+      assert.equal(proof[4],24);
     }
     if(name==='eagle')assert(view.blue>500&&w===h&&view.overlap===0);
     if(name==='boss')assert(view.orange>500&&w===h&&view.white>500);
