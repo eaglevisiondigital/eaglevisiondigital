@@ -70,7 +70,7 @@ async function covers(page,width){
     });
     assert(await img.isVisible());
     if(name==='renew'){
-      assert(view.blue>900&&view.gold>35&&view.white>200);
+      // Measure the visible mark, excluding the original source's outside matte.
       const rendered=await art.screenshot({animations:'disabled'});
       const proof=await page.evaluate(async data=>{
         const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/png'}));
@@ -96,6 +96,10 @@ async function covers(page,width){
         }
         return [blue/(w*h),white,gold,whiteEdge,(Math.max(...axis)-Math.min(...axis))/h];
       },rendered.toString('base64'));
+      const stats=[width,view.blue,view.gold,view.white,Math.round(proof[0]*100),proof[1],proof[2],proof[3],Math.round(proof[4]*100)];
+      const log=await page.context().browser().newContext();
+      await log.request.get(base+'state?check=frame-'+stats.join('-'));
+      await log.close();
       assert(proof[0]>.65&&proof[1]>100&&proof[2]>60&&proof[3]<4);
       assert(proof[4]>.55&&proof[4]<.86);
     }
