@@ -30,7 +30,7 @@
       node netlify/qa/image-test.cjs || exit 1
     elif [ "$REVIEW_ID" = "11" ] && git log -1 --format=%s | grep -q '^Verify live card preview'; then
       npm ci --prefix netlify/qa --ignore-scripts --no-fund --no-audit || exit 1
-      node netlify/qa/card-verification.cjs || exit 1
+      node netlify/qa/icon-fit.cjs || exit 1
     fi
     npm run build
   """
